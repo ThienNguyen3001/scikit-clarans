@@ -100,8 +100,9 @@ test-command = "python -c \"import clarans; assert clarans.HAS_CYTHON\" && pytes
 archs = ["x86_64", "arm64"]
 
 [tool.cibuildwheel.linux]
-archs = ["x86_64"]
+archs = ["native"]
 manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
 before-test = "pip install --upgrade pip"
 
 [tool.cibuildwheel.windows]
