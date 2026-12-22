@@ -36,6 +36,7 @@ classifiers = [
 ]
 keywords = ["clustering", "sklearn", "scikit-learn", "clarans", "k-medoids"]
 dependencies = [
+    "joblib",
     "numpy",
     "scikit-learn",
     "scipy",
@@ -91,8 +92,9 @@ build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
 # Skip PyPy and 32-bit architectures
 skip = "pp* *-win32 *-manylinux_i686 *-musllinux_i686"
 
-# Test built wheels to verify native C extensions import and pass sanity checks
-test-command = "python -c \"import clarans; from clarans import CLARANS, FastCLARANS; print('Wheel verification passed:', clarans.__version__)\""
+# Test built wheels to verify compiled Cython extensions and run the test suite
+test-requires = ["pytest"]
+test-command = "python -c \"import clarans; assert clarans.HAS_CYTHON\" && pytest --pyargs clarans"
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]
