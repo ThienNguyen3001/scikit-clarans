@@ -81,8 +81,11 @@ class TestCommonEstimators:
 
     def test_input_validation_init(self, estimator_cls):
         model = estimator_cls(n_clusters=3, init="invalid_method")
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Unknown init method: 'invalid_method'") as exc_info:
             model.fit(self.X)
+        msg = str(exc_info.value)
+        for option in ("'k-medoids++'", "'random'", "'heuristic'", "'build'"):
+            assert option in msg
 
         model = estimator_cls(n_clusters=3, init=self.X[:2])
         with pytest.raises(ValueError):
@@ -121,15 +124,33 @@ class TestCommonEstimators:
         assert model.inertia_ >= 0
 
     def test_invalid_parameters(self, estimator_cls):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r"n_clusters must be an integer >= 1; got 0"):
             estimator_cls(n_clusters=0).fit(self.X)
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r"n_clusters must be an integer >= 1; got 2\.5"):
+            estimator_cls(n_clusters=2.5).fit(self.X)
+        with pytest.raises(ValueError, match=r"num_local must be an integer >= 1; got 0"):
             estimator_cls(num_local=0).fit(self.X)
+        with pytest.raises(ValueError, match=r"num_local must be an integer >= 1; got 2\.5"):
+            estimator_cls(num_local=2.5).fit(self.X)
         for val in [0, -1, "invalid", 1.5, True, False]:
             with pytest.raises(ValueError):
                 estimator_cls(max_neighbors=val).fit(self.X)
         with pytest.raises(TypeError):
             estimator_cls(max_iter=-1)
+
+    def test_nan_input_error_suggests_nan_euclidean(self, estimator_cls):
+        X_nan = self.X[:20].copy()
+        X_nan[0, 0] = np.nan
+        with pytest.raises(ValueError, match="metric='nan_euclidean'") as exc_info:
+            estimator_cls(n_clusters=2, random_state=42).fit(X_nan)
+        assert "Input X contains NaN" in str(exc_info.value)
+        assert "HistGradientBoosting" not in str(exc_info.value)
+
+        D_nan = pairwise_distances(self.X[:10])
+        D_nan[0, 1] = np.nan
+        with pytest.raises(ValueError, match="NaN") as exc_info_pre:
+            estimator_cls(n_clusters=2, metric="precomputed", random_state=42).fit(D_nan)
+        assert "metric='nan_euclidean'" not in str(exc_info_pre.value)
 
     def test_precomputed_metric(self, estimator_cls):
         D = pairwise_distances(self.X, metric="euclidean")

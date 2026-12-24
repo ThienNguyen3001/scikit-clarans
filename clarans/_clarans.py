@@ -41,6 +41,8 @@ from .utils import (
 
 _EXCLUDED_METRICS = {"kulczynski1", "wminkowski"}
 
+_VALID_INIT_METHODS = ("build", "heuristic", "k-medoids++", "random")
+
 _SCIPY_METRICS = frozenset(
     {
         "braycurtis",
@@ -334,7 +336,11 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
                     X, self.n_clusters, self.metric, metric_params=self.metric_params
                 )
             else:
-                raise ValueError(f"Unknown init method: {self.init!r}")
+                options_repr = "{" + ", ".join(repr(m) for m in _VALID_INIT_METHODS) + "}"
+                raise ValueError(
+                    f"Unknown init method: {self.init!r}. "
+                    f"Expected one of {options_repr} or an array-like."
+                )
 
         return initialize_from_array(
             self.init,
@@ -1076,29 +1082,44 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         """Validate input data across different scikit-learn versions."""
         allow_nan = self.metric == "nan_euclidean"
         finite_kw = {"ensure_all_finite": "allow-nan" if allow_nan else True}
-        if validate_data is not None:
-            return validate_data(
-                self,
-                X=X,
+        try:
+            if validate_data is not None:
+                return validate_data(
+                    self,
+                    X=X,
+                    reset=reset,
+                    ensure_min_samples=ensure_min_samples,
+                    accept_sparse=["csr", "csc"],
+                    **finite_kw,
+                )
+            return self._validate_data(
+                X,
                 reset=reset,
                 ensure_min_samples=ensure_min_samples,
                 accept_sparse=["csr", "csc"],
                 **finite_kw,
             )
-        return self._validate_data(
-            X,
-            reset=reset,
-            ensure_min_samples=ensure_min_samples,
-            accept_sparse=["csr", "csc"],
-            **finite_kw,
-        )
+        except ValueError as err:
+            if not allow_nan and self.metric != "precomputed" and "NaN" in str(err):
+                raise ValueError(
+                    f"Input X contains NaN, which is not supported by {self.__class__.__name__} "
+                    f"with metric={self.metric!r}. Use metric='nan_euclidean' to cluster data "
+                    f"with missing values, or impute/remove NaN values first."
+                ) from err
+            raise
 
     def _validate_params(self) -> None:
         """Validate estimator hyperparameters according to scikit-learn standards."""
         if not _is_valid_int(self.n_clusters, min_val=1):
-            raise ValueError(f"n_clusters must be >= 1; got {self.n_clusters}")
+            raise ValueError(f"n_clusters must be an integer >= 1; got {self.n_clusters!r}")
         if not _is_valid_int(self.num_local, min_val=1):
-            raise ValueError(f"num_local must be >= 1; got {self.num_local}")
+            raise ValueError(f"num_local must be an integer >= 1; got {self.num_local!r}")
+        if isinstance(self.init, str) and self.init not in _VALID_INIT_METHODS:
+            options_repr = "{" + ", ".join(repr(m) for m in _VALID_INIT_METHODS) + "}"
+            raise ValueError(
+                f"Unknown init method: {self.init!r}. "
+                f"Expected one of {options_repr} or an array-like."
+            )
         if self.max_neighbors == "auto":
             warnings.warn(
                 "The 'auto' option for max_neighbors is deprecated in version 0.4.1 "
