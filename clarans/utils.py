@@ -37,8 +37,9 @@ def _warn_cython_unavailable() -> None:
                 warnings.warn(
                     "Compiled Cython extensions (_core) are not available; falling back to "
                     "pure Python/NumPy implementation. Performance will be significantly slower. "
-                    "To enable C-extension acceleration, compile via `pip install -e .` or "
-                    "build from source.",
+                    "To enable C-extension acceleration, install a pre-built wheel, build from "
+                    "source with `pip install .`, or use `pip install --no-build-isolation -e .` "
+                    "after installing meson-python, ninja, cython, and numpy.",
                     EfficiencyWarning,
                     stacklevel=3,
                 )

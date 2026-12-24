@@ -951,7 +951,10 @@ class TestUtilsHelpers:
 
                 assert len(w) == 1
                 assert issubclass(w[-1].category, utils.EfficiencyWarning)
-                assert "Compiled Cython extensions (_core) are not available" in str(w[-1].message)
+                msg = str(w[-1].message)
+                assert "Compiled Cython extensions (_core) are not available" in msg
+                assert "--no-build-isolation" in msg
+                assert "`pip install -e .`" not in msg
 
                 # Second call should not issue another warning
                 utils._warn_cython_unavailable()
