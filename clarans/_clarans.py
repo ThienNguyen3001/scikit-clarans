@@ -11,7 +11,7 @@ from scipy.spatial.distance import cdist
 from scipy.sparse import issparse
 from sklearn.base import BaseEstimator, ClusterMixin, TransformerMixin
 from sklearn.metrics import DistanceMetric, pairwise_distances
-from sklearn.metrics.pairwise import PAIRWISE_DISTANCE_FUNCTIONS, _VALID_METRICS
+from sklearn.metrics.pairwise import distance_metrics
 from sklearn.utils.validation import check_array, check_is_fitted, check_random_state
 
 try:
@@ -41,11 +41,33 @@ from .utils import (
 
 _EXCLUDED_METRICS = {"kulczynski1", "wminkowski"}
 
+_SCIPY_METRICS = frozenset(
+    {
+        "braycurtis",
+        "canberra",
+        "chebyshev",
+        "correlation",
+        "dice",
+        "hamming",
+        "jaccard",
+        "jensenshannon",
+        "mahalanobis",
+        "matching",
+        "minkowski",
+        "rogerstanimoto",
+        "russellrao",
+        "seuclidean",
+        "sokalsneath",
+        "sqeuclidean",
+        "yule",
+    }
+)
+
 _ALL_VALID_METRICS = frozenset(
     (
-        set(PAIRWISE_DISTANCE_FUNCTIONS.keys())
-        | set(_VALID_METRICS)
-        | {"jensenshannon", "precomputed"}
+        set(distance_metrics().keys())
+        | _SCIPY_METRICS
+        | {"precomputed"}
         | set(_SCIPY_METRIC_MAP.keys())
     )
     - _EXCLUDED_METRICS
