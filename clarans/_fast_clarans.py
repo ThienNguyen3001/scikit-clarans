@@ -8,13 +8,16 @@ benefiting from the O(k) speedup per swap evaluation.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import ArrayLike
 
 from ._clarans import CLARANS
 from .utils import _core, _nonfinite_swap_components
+
+if TYPE_CHECKING:
+    from scipy.sparse import spmatrix
 
 
 def _fallback_fastpam1_delta(
@@ -186,6 +189,17 @@ class FastCLARANS(CLARANS):
     * scikit-learn-extra contributors. KMedoids clustering implementation
       and initialization strategies ('k-medoids++', 'heuristic', 'build').
       https://scikit-learn-extra.readthedocs.io/en/stable/generated/sklearn_extra.cluster.KMedoids.html
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans import FastCLARANS
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> model = FastCLARANS(n_clusters=2, random_state=0).fit(X)
+    >>> model.labels_.shape
+    (4,)
+    >>> model.inertia_
+    2.0
     """
 
     def __init__(
@@ -213,6 +227,40 @@ class FastCLARANS(CLARANS):
             verbose=verbose,
             n_jobs=n_jobs,
         )
+
+    def fit(self, X: ArrayLike | "spmatrix", y: Any = None) -> "FastCLARANS":
+        """Compute FastCLARANS clustering.
+
+        Parameters
+        ----------
+        X : array-like or sparse matrix of shape (n_samples, n_features)
+            Training instances to cluster. Accepts CSR/CSC sparse matrices,
+            or a precomputed square distance matrix of shape
+            ``(n_samples, n_samples)`` when ``metric='precomputed'``.
+
+        y : Ignored, default=None
+            Not used, present here for API consistency with scikit-learn
+            pipelines and ClusterMixin.
+
+        Returns
+        -------
+        self : FastCLARANS
+            Fitted estimator. Attributes set on the estimator include
+            ``medoid_indices_``, ``cluster_centers_``, ``labels_``, and
+            ``inertia_``.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import FastCLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = FastCLARANS(n_clusters=2, random_state=0)
+        >>> _ = model.fit(X)
+        >>> model.inertia_
+        2.0
+        """
+        super().fit(X, y)
+        return self
 
     def _init_search_budget(self, n_samples: int) -> None:
         """Initialize max_neighbors_ and neighborhood_size_ search budget for FastCLARANS."""

@@ -238,9 +238,14 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
 
     Examples
     --------
+    >>> import numpy as np
     >>> from clarans import CLARANS
-    >>> model = CLARANS(n_clusters=3, random_state=0)
-    >>> model.fit(X)
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+    >>> model.labels_.shape
+    (4,)
+    >>> len(model.medoid_indices_)
+    2
     """
 
     cluster_centers_: Any
@@ -476,9 +481,13 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
 
         Examples
         --------
+        >>> import numpy as np
         >>> from clarans import CLARANS
-        >>> model = CLARANS(n_clusters=3, random_state=0)
-        >>> model.fit(X)
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0)
+        >>> _ = model.fit(X)
+        >>> model.inertia_
+        2.0
         """
         _warn_cython_unavailable()
         X, random_state, n_samples, n_features = self._validate_input_and_params(X)
@@ -1273,6 +1282,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -----
         This method computes distances to fitted medoids using the configured
         distance engine and assigns each sample to the nearest medoid via ``argmin``.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.predict([[0.2, 0.0], [10.2, 0.0]]).tolist()
+        [0, 1]
         """
         check_is_fitted(self)
 
@@ -1298,6 +1316,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         X_new : ndarray of shape (n_samples, n_clusters)
             X transformed in the new space.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.transform(X).shape
+        (4, 2)
         """
         check_is_fitted(self)
 
@@ -1329,6 +1356,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         score : float
             Opposite of the total cost (sum of distances to the closest center).
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.score(X)
+        -2.0
         """
         check_is_fitted(self)
         return -float(np.sum(_nan_safe_min(self.transform(X)), dtype=np.float64))
@@ -1350,6 +1386,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         feature_names_out : ndarray of str objects
             Transformed feature names.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.get_feature_names_out().tolist()
+        ['clarans0', 'clarans1']
         """
         check_is_fitted(self, "_n_features_out")
         if input_features is not None and hasattr(self, "feature_names_in_"):
