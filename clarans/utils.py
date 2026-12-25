@@ -37,8 +37,9 @@ def _warn_cython_unavailable() -> None:
                 warnings.warn(
                     "Compiled Cython extensions (_core) are not available; falling back to "
                     "pure Python/NumPy implementation. Performance will be significantly slower. "
-                    "To enable C-extension acceleration, compile via `pip install -e .` or "
-                    "build from source.",
+                    "To enable C-extension acceleration, install a pre-built wheel, build from "
+                    "source with `pip install .`, or use `pip install --no-build-isolation -e .` "
+                    "after installing meson-python, ninja, cython, and numpy.",
                     EfficiencyWarning,
                     stacklevel=3,
                 )
@@ -144,6 +145,12 @@ def check_medoids(
         contains negative indices, or has indices outside the valid range [0, n_samples - 1].
     TypeError
         If `medoid_indices` contains non-integer elements.
+
+    Examples
+    --------
+    >>> from clarans import check_medoids
+    >>> check_medoids([0, 2, 4], n_samples=6).tolist()
+    [0, 2, 4]
     """
     if medoid_indices is None:
         raise ValueError("medoid_indices cannot be empty.")
@@ -198,6 +205,14 @@ def calculate_cost(
     -------
     cost : float
         The total sum of distances from each point to its nearest medoid.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans import calculate_cost
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> calculate_cost(X, [0, 2])
+    2.0
     """
     medoid_indices = check_medoids(medoid_indices, n_samples=X.shape[0])
 

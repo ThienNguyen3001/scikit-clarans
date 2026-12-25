@@ -11,7 +11,7 @@ from scipy.spatial.distance import cdist
 from scipy.sparse import issparse
 from sklearn.base import BaseEstimator, ClusterMixin, TransformerMixin
 from sklearn.metrics import DistanceMetric, pairwise_distances
-from sklearn.metrics.pairwise import PAIRWISE_DISTANCE_FUNCTIONS, _VALID_METRICS
+from sklearn.metrics.pairwise import distance_metrics
 from sklearn.utils.validation import check_array, check_is_fitted, check_random_state
 
 try:
@@ -41,11 +41,35 @@ from .utils import (
 
 _EXCLUDED_METRICS = {"kulczynski1", "wminkowski"}
 
+_VALID_INIT_METHODS = ("build", "heuristic", "k-medoids++", "random")
+
+_SCIPY_METRICS = frozenset(
+    {
+        "braycurtis",
+        "canberra",
+        "chebyshev",
+        "correlation",
+        "dice",
+        "hamming",
+        "jaccard",
+        "jensenshannon",
+        "mahalanobis",
+        "matching",
+        "minkowski",
+        "rogerstanimoto",
+        "russellrao",
+        "seuclidean",
+        "sokalsneath",
+        "sqeuclidean",
+        "yule",
+    }
+)
+
 _ALL_VALID_METRICS = frozenset(
     (
-        set(PAIRWISE_DISTANCE_FUNCTIONS.keys())
-        | set(_VALID_METRICS)
-        | {"jensenshannon", "precomputed"}
+        set(distance_metrics().keys())
+        | _SCIPY_METRICS
+        | {"precomputed"}
         | set(_SCIPY_METRIC_MAP.keys())
     )
     - _EXCLUDED_METRICS
@@ -214,9 +238,14 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
 
     Examples
     --------
+    >>> import numpy as np
     >>> from clarans import CLARANS
-    >>> model = CLARANS(n_clusters=3, random_state=0)
-    >>> model.fit(X)
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+    >>> model.labels_.shape
+    (4,)
+    >>> len(model.medoid_indices_)
+    2
     """
 
     cluster_centers_: Any
@@ -312,7 +341,11 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
                     X, self.n_clusters, self.metric, metric_params=self.metric_params
                 )
             else:
-                raise ValueError(f"Unknown init method: {self.init!r}")
+                options_repr = "{" + ", ".join(repr(m) for m in _VALID_INIT_METHODS) + "}"
+                raise ValueError(
+                    f"Unknown init method: {self.init!r}. "
+                    f"Expected one of {options_repr} or an array-like."
+                )
 
         return initialize_from_array(
             self.init,
@@ -448,9 +481,13 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
 
         Examples
         --------
+        >>> import numpy as np
         >>> from clarans import CLARANS
-        >>> model = CLARANS(n_clusters=3, random_state=0)
-        >>> model.fit(X)
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0)
+        >>> _ = model.fit(X)
+        >>> model.inertia_
+        2.0
         """
         _warn_cython_unavailable()
         X, random_state, n_samples, n_features = self._validate_input_and_params(X)
@@ -1054,29 +1091,44 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         """Validate input data across different scikit-learn versions."""
         allow_nan = self.metric == "nan_euclidean"
         finite_kw = {"ensure_all_finite": "allow-nan" if allow_nan else True}
-        if validate_data is not None:
-            return validate_data(
-                self,
-                X=X,
+        try:
+            if validate_data is not None:
+                return validate_data(
+                    self,
+                    X=X,
+                    reset=reset,
+                    ensure_min_samples=ensure_min_samples,
+                    accept_sparse=["csr", "csc"],
+                    **finite_kw,
+                )
+            return self._validate_data(
+                X,
                 reset=reset,
                 ensure_min_samples=ensure_min_samples,
                 accept_sparse=["csr", "csc"],
                 **finite_kw,
             )
-        return self._validate_data(
-            X,
-            reset=reset,
-            ensure_min_samples=ensure_min_samples,
-            accept_sparse=["csr", "csc"],
-            **finite_kw,
-        )
+        except ValueError as err:
+            if not allow_nan and self.metric != "precomputed" and "NaN" in str(err):
+                raise ValueError(
+                    f"Input X contains NaN, which is not supported by {self.__class__.__name__} "
+                    f"with metric={self.metric!r}. Use metric='nan_euclidean' to cluster data "
+                    f"with missing values, or impute/remove NaN values first."
+                ) from err
+            raise
 
     def _validate_params(self) -> None:
         """Validate estimator hyperparameters according to scikit-learn standards."""
         if not _is_valid_int(self.n_clusters, min_val=1):
-            raise ValueError(f"n_clusters must be >= 1; got {self.n_clusters}")
+            raise ValueError(f"n_clusters must be an integer >= 1; got {self.n_clusters!r}")
         if not _is_valid_int(self.num_local, min_val=1):
-            raise ValueError(f"num_local must be >= 1; got {self.num_local}")
+            raise ValueError(f"num_local must be an integer >= 1; got {self.num_local!r}")
+        if isinstance(self.init, str) and self.init not in _VALID_INIT_METHODS:
+            options_repr = "{" + ", ".join(repr(m) for m in _VALID_INIT_METHODS) + "}"
+            raise ValueError(
+                f"Unknown init method: {self.init!r}. "
+                f"Expected one of {options_repr} or an array-like."
+            )
         if self.max_neighbors == "auto":
             warnings.warn(
                 "The 'auto' option for max_neighbors is deprecated in version 0.4.1 "
@@ -1230,6 +1282,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -----
         This method computes distances to fitted medoids using the configured
         distance engine and assigns each sample to the nearest medoid via ``argmin``.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.predict([[0.2, 0.0], [10.2, 0.0]]).tolist()
+        [0, 1]
         """
         check_is_fitted(self)
 
@@ -1255,6 +1316,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         X_new : ndarray of shape (n_samples, n_clusters)
             X transformed in the new space.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.transform(X).shape
+        (4, 2)
         """
         check_is_fitted(self)
 
@@ -1286,6 +1356,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         score : float
             Opposite of the total cost (sum of distances to the closest center).
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.score(X)
+        -2.0
         """
         check_is_fitted(self)
         return -float(np.sum(_nan_safe_min(self.transform(X)), dtype=np.float64))
@@ -1307,6 +1386,15 @@ class CLARANS(ClusterMixin, TransformerMixin, BaseEstimator):
         -------
         feature_names_out : ndarray of str objects
             Transformed feature names.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from clarans import CLARANS
+        >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+        >>> model = CLARANS(n_clusters=2, random_state=0).fit(X)
+        >>> model.get_feature_names_out().tolist()
+        ['clarans0', 'clarans1']
         """
         check_is_fitted(self, "_n_features_out")
         if input_features is not None and hasattr(self, "feature_names_in_"):

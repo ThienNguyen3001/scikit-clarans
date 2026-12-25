@@ -65,6 +65,14 @@ def initialize_heuristic(
     ----------
     Adapted from the scikit-learn-extra KMedoids implementation:
     https://scikit-learn-extra.readthedocs.io/en/stable/generated/sklearn_extra.cluster.KMedoids.html
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans._initialization import initialize_heuristic
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [5.0, 0.0], [6.0, 0.0]])
+    >>> initialize_heuristic(X, n_clusters=2).tolist()
+    [1, 2]
     """
     _check_init_args(X, n_clusters)
 
@@ -130,6 +138,14 @@ def initialize_build(
     ----------
     Adapted from the scikit-learn-extra KMedoids implementation:
     https://scikit-learn-extra.readthedocs.io/en/stable/generated/sklearn_extra.cluster.KMedoids.html
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans._initialization import initialize_build
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> len(initialize_build(X, n_clusters=2))
+    2
     """
     n_samples = _check_init_args(X, n_clusters)
 
@@ -266,6 +282,15 @@ def initialize_k_medoids_plus_plus(
     ----------
     Adapted from the scikit-learn-extra KMedoids implementation:
     https://scikit-learn-extra.readthedocs.io/en/stable/generated/sklearn_extra.cluster.KMedoids.html
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans._initialization import initialize_k_medoids_plus_plus
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> indices = initialize_k_medoids_plus_plus(X, n_clusters=2, random_state=0)
+    >>> len(indices)
+    2
     """
     rng = check_random_state(random_state)
     n_samples = _check_init_args(X, n_clusters)
@@ -438,6 +463,15 @@ def initialize_from_array(
     -------
     current_medoids_indices : ndarray of shape (n_clusters,), dtype int
         Indices of the selected medoids in the dataset.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from clarans._initialization import initialize_from_array
+    >>> X = np.array([[0.0, 0.0], [1.0, 0.0], [10.0, 0.0], [11.0, 0.0]])
+    >>> rng = np.random.RandomState(0)
+    >>> initialize_from_array([[0.1, 0.0], [10.9, 0.0]], X, rng, n_clusters=2).tolist()
+    [0, 3]
     """
     n_samples, n_features = X.shape
 
