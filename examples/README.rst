@@ -28,5 +28,5 @@ set the backend:
     matplotlib.use("Agg")
 
 You can also experiment interactively with ``scikit-clarans`` in your browser via the
-`Google Colab Notebook <https://colab.research.google.com/drive/1JdgVaZcbS1uwY7kPQZM8DtX97R9ga31d?usp=sharing>`_.
+`Google Colab Notebook <https://colab.research.google.com/drive/194aBBu0wZotnun25dXqlOrDj3HYHKo-a?usp=sharing>`_.
 

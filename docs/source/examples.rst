@@ -58,5 +58,5 @@ All scripts are available in the `examples directory on GitHub <https://github.c
 An interactive notebook is available on Google Colab:
 
 .. image:: https://colab.research.google.com/assets/colab-badge.svg
-   :target: https://colab.research.google.com/drive/1JdgVaZcbS1uwY7kPQZM8DtX97R9ga31d?usp=sharing
+   :target: https://colab.research.google.com/drive/194aBBu0wZotnun25dXqlOrDj3HYHKo-a?usp=sharing
    :alt: Open In Colab

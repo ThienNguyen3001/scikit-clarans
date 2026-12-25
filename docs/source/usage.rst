@@ -297,10 +297,10 @@ Setting ``verbose=1`` (or ``verbose=True``) prints a configuration header, a sum
 
     [CLARANS] n=1000, k=4, metric=euclidean, num_local=3, max_neighbors=250/3984 (6.3%)
         #            Cost  Swaps  Evals   Time(s)
-        1       150.12345      4     80     0.012s  converged
-        2       148.54321*     5    110     0.015s  converged
-        3       152.00000      2     65     0.009s  converged
-      Best: #2 | Totals: 11 swaps, 255 evals, 0.038s
+        1      1244.02885*    10    585    0.041s  converged
+        2      1262.18250      6    534    0.023s  converged
+        3      1259.42783     17    933    0.026s  converged
+      Best: #1 | Totals: 33 swaps, 2052 evals, 0.091s
 
 The header reports the dataset size (:math:`n`), number of clusters (:math:`k`), distance metric, total restarts (``num_local``), and the sampled neighbor budget (``max_neighbors``) relative to the total neighborhood size.
 
@@ -326,14 +326,27 @@ Setting ``verbose=2`` prints each accepted swap in real time:
 .. code-block:: text
 
     [CLARANS] n=1000, k=4, metric=euclidean, num_local=2, max_neighbors=250/3984 (6.3%)
-      Restart 1/2 (init cost: 234.56789):
-          swap   1 | eval     8 | cost      210.12345 | diff    -24.44444
-          swap   2 | eval    25 | cost      180.50000 | diff    -29.62345
-         1       180.50000*  swaps=2, evals=275, 0.021s (converged)
-      Restart 2/2 (init cost: 245.11111):
-          swap   1 | eval    12 | cost      195.43210 | diff    -49.67901
-         2       195.43210   swaps=1, evals=262, 0.019s (converged)
-      Best: #1 | Totals: 3 swaps, 537 evals, 0.041s
+      Restart 1/2 (init cost: 1631.96688):
+          swap   1 | eval     3 | cost     1586.72523 | diff    -45.24165
+          swap   2 | eval     9 | cost     1476.88742 | diff   -109.83780
+          swap   3 | eval    10 | cost     1378.45157 | diff    -98.43585
+          swap   4 | eval    15 | cost     1336.04321 | diff    -42.40836
+          swap   5 | eval    25 | cost     1331.62554 | diff     -4.41767
+          swap   6 | eval   137 | cost     1312.97674 | diff    -18.64881
+          swap   7 | eval   139 | cost     1249.57941 | diff    -63.39732
+          swap   8 | eval   154 | cost     1248.96432 | diff     -0.61509
+          swap   9 | eval   219 | cost     1246.84113 | diff     -2.12319
+          swap  10 | eval   335 | cost     1244.02885 | diff     -2.81227
+      Restart 2/2 (init cost: 1544.06473):
+          swap   1 | eval    19 | cost     1452.41323 | diff    -91.65150
+          swap   2 | eval    41 | cost     1312.29154 | diff   -140.12169
+          swap   3 | eval    75 | cost     1297.06375 | diff    -15.22779
+          swap   4 | eval   104 | cost     1272.34972 | diff    -24.71403
+          swap   5 | eval   156 | cost     1271.63127 | diff     -0.71846
+          swap   6 | eval   284 | cost     1262.18250 | diff     -9.44877
+         1      1244.02885*  swaps=10, evals=585, 0.042s (converged)
+         2      1262.18250   swaps=6, evals=534, 0.029s (converged)
+      Best: #1 | Totals: 16 swaps, 1119 evals, 0.072s
 
 In addition to the restart summary, this level records:
 
