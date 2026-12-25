@@ -1,7 +1,7 @@
 [build-system]
 build-backend = "mesonpy"
 requires = [
-    "meson-python>=0.15.0",
+    "meson-python>=0.18.0",
     "ninja",
     "Cython>=3.0",
     "numpy>=2.0.0",
@@ -13,7 +13,8 @@ version = "0.4.3"
 description = "Scikit-learn compatible implementation of CLARANS and FastCLARANS for k-medoids clustering"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Ngọc Thiện Nguyễn", email = "thiennguyen03001@gmail.com"}
 ]
@@ -22,8 +23,9 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -34,6 +36,7 @@ classifiers = [
 ]
 keywords = ["clustering", "sklearn", "scikit-learn", "clarans", "k-medoids"]
 dependencies = [
+    "joblib",
     "numpy",
     "scikit-learn",
     "scipy",
@@ -53,7 +56,7 @@ dev = [
     "sphinx-autodoc-typehints",
     "cython>=3.0",
     "ninja",
-    "meson-python>=0.15.0",
+    "meson-python>=0.18.0",
 ]
 test = [
     "pytest",
@@ -89,15 +92,17 @@ build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
 # Skip PyPy and 32-bit architectures
 skip = "pp* *-win32 *-manylinux_i686 *-musllinux_i686"
 
-# Test built wheels to verify native C extensions import and pass sanity checks
-test-command = "python -c \"import clarans; from clarans import CLARANS, FastCLARANS; print('Wheel verification passed:', clarans.__version__)\""
+# Test built wheels to verify compiled Cython extensions and run the test suite
+test-requires = ["pytest"]
+test-command = "python -c \"import clarans; assert clarans.HAS_CYTHON\" && pytest --pyargs clarans"
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]
 
 [tool.cibuildwheel.linux]
-archs = ["x86_64"]
+archs = ["native"]
 manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
 before-test = "pip install --upgrade pip"
 
 [tool.cibuildwheel.windows]
