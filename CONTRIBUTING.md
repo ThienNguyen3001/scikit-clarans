@@ -30,12 +30,12 @@ You can also help by improving the documentation, whether that's the README, doc
     git clone https://github.com/your-username/scikit-clarans.git
     cd scikit-clarans
     ```
-3.  **Install** the package in editable mode with development dependencies:
+3.  **Install** the package in editable mode with development dependencies (requires a C99 compiler such as `gcc`, `clang`, or MSVC):
     ```bash
-    pip install ninja meson-python
-    pip install -e ".[dev]"
+    pip install meson-python ninja "cython>=3.0" "numpy>=2.0.0"
+    pip install --no-build-isolation -e ".[dev]"
     ```
-    *Note: `scikit-clarans` uses the Scikit-Learn standard `meson-python` build system. Having `ninja` installed ensures ultra-fast incremental Cython compilation.*
+    *Note: `scikit-clarans` uses the `meson-python` build backend. Passing `--no-build-isolation` keeps `ninja` accessible in your active environment for incremental Cython rebuilds on import.*
 4.  **Create a branch** for local development:
     ```bash
     git checkout -b name-of-your-bugfix-or-feature

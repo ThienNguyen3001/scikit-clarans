@@ -20,7 +20,7 @@
 <!-- [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ThienNguyen3001/scikit-clarans/pulls) -->
 
 > [!NOTE]
-> This library is designed for coursework, algorithm study, and academic research. It uses Cython C-extensions with a pure Python fallback and maintains an $O(n)$ memory footprint instead of allocating an $O(n^2)$ pairwise distance matrix.
+> This library is designed for academic research, algorithm study, and coursework. It compiles Cython C-extensions for speed (with a runtime pure-Python fallback when the compiled extension is unavailable) and maintains an $O(n)$ working memory footprint instead of allocating an $O(n^2)$ pairwise distance matrix.
 
 scikit-clarans implements $k$-medoids clustering in Python using the scikit-learn estimator interface. While $k$-means calculates artificial cluster centroids, $k$-medoids picks actual data points from the dataset as cluster centers.
 
@@ -49,26 +49,27 @@ scikit-clarans implements $k$-medoids clustering in Python using the scikit-lear
 
 ## Installation
 
+Install from PyPI (pre-built binary wheels):
+```bash
+pip install scikit-clarans
+```
+
 Install via conda-forge:
 ```bash
 conda install -c conda-forge scikit-clarans
 ```
 
-Install from PyPI:
-```bash
-pip install scikit-clarans
-```
-
-Install from source:
+Install from source (requires a C99 compiler such as `gcc`, `clang`, or MSVC):
 ```bash
 git clone https://github.com/ThienNguyen3001/scikit-clarans.git
 cd scikit-clarans
 pip install .
 ```
 
-For development:
+Editable install for development (requires a C99 compiler and `--no-build-isolation` so `meson-python` retains the local `ninja` executable for incremental rebuilds):
 ```bash
-pip install -e ".[dev]"
+pip install meson-python ninja "cython>=3.0" "numpy>=2.0.0"
+pip install --no-build-isolation -e ".[dev]"
 ```
 
 ## Quick Start
@@ -111,7 +112,7 @@ Differences from CLARANS:
 
 ## Examples
 
-Runnable scripts are located in the `examples/` directory:
+Runnable plotting scripts are located in the `examples/` directory (requires `matplotlib`, or `pip install "scikit-clarans[docs]"` for all gallery dependencies):
 
 ```bash
 python examples/cluster_geometry/plot_clusters_blobs.py
