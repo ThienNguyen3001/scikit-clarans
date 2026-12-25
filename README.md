@@ -2,7 +2,6 @@
 
 > Scikit-learn compatible implementation of CLARANS and FastCLARANS for $k$-medoids clustering.
 
-<!-- Hàng 1: Phiên bản, Phân phối, Học thuật & Trải nghiệm nhanh -->
 [![PyPI version](https://img.shields.io/pypi/v/scikit-clarans.svg)](https://pypi.org/project/scikit-clarans/)
 [![Conda Version](https://img.shields.io/conda/vn/conda-forge/scikit-clarans.svg)](https://anaconda.org/conda-forge/scikit-clarans)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
@@ -10,14 +9,13 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18366801.svg)](https://doi.org/10.5281/zenodo.18366801)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/194aBBu0wZotnun25dXqlOrDj3HYHKo-a?usp=sharing)
 
-<!-- Hàng 2: CI/CD, Kiểm thử, Code Style & Metric -->
-<!-- [![Test Suite](https://img.shields.io/github/actions/workflow/status/ThienNguyen3001/scikit-clarans/test_suite.yml?branch=main&label=Test%20Suite)](https://github.com/ThienNguyen3001/scikit-clarans/actions/workflows/test_suite.yml)
-[![Quality Check](https://img.shields.io/github/actions/workflow/status/ThienNguyen3001/scikit-clarans/lint_cov_check.yml?branch=main&label=Quality%20Check)](https://github.com/ThienNguyen3001/scikit-clarans/actions/workflows/lint_cov_check.yml) -->
+[![Test Suite](https://img.shields.io/github/actions/workflow/status/ThienNguyen3001/scikit-clarans/test_suite.yml?branch=main&label=Test%20Suite)](https://github.com/ThienNguyen3001/scikit-clarans/actions/workflows/test_suite.yml)
+[![Quality Check](https://img.shields.io/github/actions/workflow/status/ThienNguyen3001/scikit-clarans/lint_cov_check.yml?branch=main&label=Quality%20Check)](https://github.com/ThienNguyen3001/scikit-clarans/actions/workflows/lint_cov_check.yml)
+[![Docs](https://readthedocs.org/projects/scikit-clarans/badge/?version=latest)](https://scikit-clarans.readthedocs.io/en/latest/?badge=latest)
 [![Coverage](https://img.shields.io/codecov/c/github/ThienNguyen3001/scikit-clarans?branch=main&label=Coverage&logo=codecov)](https://codecov.io/gh/ThienNguyen3001/scikit-clarans)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/scikit-clarans?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/scikit-clarans)
 [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/scikit-clarans.svg)](https://anaconda.org/conda-forge/scikit-clarans)
 [![GitHub Stars](https://img.shields.io/github/stars/ThienNguyen3001/scikit-clarans?style=social)](https://github.com/ThienNguyen3001/scikit-clarans/stargazers)
-<!-- [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ThienNguyen3001/scikit-clarans/pulls) -->
 
 > [!NOTE]
 > This library is designed for academic research, algorithm study, and coursework. It compiles Cython C-extensions for speed (with a runtime pure-Python fallback when the compiled extension is unavailable) and maintains an $O(n)$ working memory footprint instead of allocating an $O(n^2)$ pairwise distance matrix.
@@ -117,6 +115,22 @@ Runnable plotting scripts are located in the `examples/` directory (requires `ma
 ```bash
 python examples/cluster_geometry/plot_clusters_blobs.py
 ```
+
+## Related Packages
+
+Several libraries in Python and neighboring ecosystems implement $k$-medoids or randomized medoid search with different trade-offs:
+
+| Package | Algorithms | Language | Working Memory | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `scikit-clarans` | CLARANS, FastCLARANS | Python, Cython | $O(n)$ | Scikit-learn estimator API; dense, sparse, `nan_euclidean`, callable, and precomputed distances |
+| [`scikit-learn-extra`](https://github.com/scikit-learn-contrib/scikit-learn-extra) | PAM, Alternating $k$-medoids, CLARA | Python, Cython | $O(n^2)$ (PAM) | Scikit-learn compatible; initialization methods in `scikit-clarans` are adapted from `KMedoids` |
+| [`kmedoids`](https://github.com/kno10/python-kmedoids) | FasterPAM, FastPAM1, PAM, Alternating | Python, Rust | $O(n^2)$ | Fast greedy solvers operating on precomputed dissimilarity matrices |
+| [`aeon`](https://github.com/aeon-toolkit/aeon) | TimeSeriesCLARANS | Python, Numba | $O(n)$ | Specialized for 3D time-series collections with elastic distance measures |
+| [`pyclustering`](https://github.com/annoviko/pyclustering) | CLARANS | Python, C++ | $O(n)$ | Custom non-sklearn interface; repository unmaintained since 2020 |
+| [`fastkmedoids`](https://cran.r-project.org/package=fastkmedoids) | FastPAM, FastCLARA, FastCLARANS | R, C++ | $O(n^2)$ | R wrapper requiring an explicit pairwise distance matrix |
+| [`ELKI`](https://elki-project.github.io/) | PAM, CLARA, CLARANS, FastCLARANS | Java | $O(n)$ | Reference Java data-mining framework by Schubert & Rousseeuw |
+
+Use `kmedoids` (FasterPAM) or `scikit-learn-extra` when an $n \times n$ dissimilarity matrix fits comfortably in memory and deterministic greedy local optima are preferred. `scikit-clarans` targets tabular, sparse, or custom-metric datasets where materializing an $O(n^2)$ distance matrix is impractical and scikit-learn pipeline integration (`Pipeline`, `GridSearchCV`, `n_jobs`) is needed.
 
 ## Documentation
 
